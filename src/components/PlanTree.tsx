@@ -12,7 +12,11 @@ type Props = {
 }
 
 export function PlanTree({ analysis, selected, onSelect, jumpRequest }: Props) {
-  const [collapsed, setCollapsed] = useState<string[]>([])
+  const [collapsed, setCollapsed] = useState<string[]>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 720px)').matches
+      ? analysis.nodes.filter(node => node.id !== analysis.root.id && node.children.length > 0).map(node => node.id)
+      : [],
+  )
   const [query, setQuery] = useState('')
   useLayoutEffect(() => {
     if (!jumpRequest) return

@@ -138,14 +138,14 @@ export function App() {
         </section>
         {mode === 'explore' ? (
           <>
-            <section className="scenarios" aria-labelledby="samples-heading">
-              <h2 id="samples-heading">Planos de exemplo</h2>
+            <details className="scenarios">
+              <summary>Trocar plano de exemplo <span>{current.title}</span></summary>
               <div className="scenario-grid">
                 {examples.map(example => <button key={example.title} aria-pressed={example === current} onClick={() => load(example)}>
                   <strong>{example.title}</strong><code>{example.operation}</code>
                 </button>)}
               </div>
-            </section>
+            </details>
             <section className="report" aria-label="Resumo do plano">
               <div className="report-name"><Database size={18} /><strong>{current.title}</strong></div>
               <dl>
@@ -160,7 +160,7 @@ export function App() {
                   onSelect={setSelected} jumpRequest={jumpRequest} />
                 <ExecutionTime report={analysis} jump={jump} />
               </div>
-              <Inspector node={node} jump={jump} />
+              <Inspector key={node.id} node={node} jump={jump} />
             </div>
             <p className="footnote">Tempos exclusivos são aproximados, especialmente em planos paralelos. O JSON é processado no navegador.</p>
           </>
