@@ -117,9 +117,9 @@ export function App() {
             <button className="icon-button" title="Atalhos do teclado" aria-label="Atalhos do teclado" onClick={() => helpDialog.current?.showModal()}>
               <CircleHelp size={19} />
             </button>
-            <button className="primary" onClick={() => openImport(mode === 'explore' ? 'explore' : 'before')}>
+            {mode === 'explore' && <button className="primary" onClick={() => openImport('explore')}>
               <Braces size={17} /> Colar JSON
-            </button>
+            </button>}
           </div>
         </div>
       </header>

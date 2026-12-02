@@ -17,11 +17,13 @@ export function ExecutionTime({ report, jump }: { report: Analysis; jump: (id: s
         <p>Nó raiz e descendentes <strong>{format(root.total, 3)} ms</strong></p>
         <div className="time-scale" aria-hidden="true"><span style={{ width: share + '%' }} /></div>
         <div className="time-ticks" aria-hidden="true"><span>0 ms</span><span>{format(execution / 2, 3)} ms</span><span>{format(execution, 3)} ms</span></div>
-        <h3>Operações com maior tempo exclusivo</h3>
+        {nodes.length > 1 && main.length > 0 && <>
+          <h3>Operações com maior tempo exclusivo</h3>
         <ul>{main.map(node => <li key={node.id}>
           <button onClick={() => jump(node.id)}><span>{node.title}</span>
             <code>{format(node.exclusive, 3)} ms</code></button>
         </li>)}</ul>
+        </>}
       </div>
     </section>
   )

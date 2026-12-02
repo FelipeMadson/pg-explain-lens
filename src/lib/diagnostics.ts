@@ -4,7 +4,7 @@ export type Finding = {
   title: string
   reason: string
   investigate: string
-  severity: 'alta' | 'média'
+  severity: 'alta' | 'media'
 }
 
 export function diagnose(node: AnalyzedNode): Finding[] {
@@ -34,15 +34,21 @@ export function diagnose(node: AnalyzedNode): Finding[] {
   }
   if ((raw['Hash Batches'] ?? 0) > 1) {
     findings.push({
-      title: 'Hash em múltiplos lotes', severity: 'média',
+      title: 'Hash em múltiplos lotes', severity: 'media',
       reason: 'A tabela hash precisou de vários lotes, o que pode aumentar o I/O temporário.',
       investigate: 'Compare o tamanho real da entrada com a estimativa e avalie work_mem e hash_mem_multiplier.',
     })
   }
-  if (node.title === 'Nested Loop' && (raw['Actual Loops'] ?? 0) >= 100 && (share ?? 0) >= 0.1) {
+  const inner = node.children.find(child => child.raw['Parent Relationship'] === 'Inner') ?? node.children[1]
+  const innerWeight = node.total && inner?.total ? inner.total / node.total : 0
+  const repeatedInner = (inner?.raw['Actual Loops'] ?? 0) >= 100 && innerWeight >= 0.1
+  const repeatedJoin = (raw['Actual Loops'] ?? 0) >= 100 && (share ?? 0) >= 0.1
+  if (node.title === 'Nested Loop' && (repeatedJoin || repeatedInner)) {
     findings.push({
       title: 'Junção repetida', severity: 'alta',
-      reason: 'O nó de junção foi executado pelo menos 100 vezes e responde por uma parcela relevante do tempo exclusivo.',
+      reason: repeatedInner
+        ? 'A entrada interna foi executada pelo menos 100 vezes e concentra uma parcela relevante do tempo da junção.'
+        : 'O nó de junção foi executado pelo menos 100 vezes e respondeu por uma parcela relevante do tempo exclusivo.',
       investigate: 'Verifique o volume da entrada externa e o custo de cada busca na entrada interna.',
     })
   }

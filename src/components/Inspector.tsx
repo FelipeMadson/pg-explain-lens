@@ -26,6 +26,7 @@ export function Inspector({ node, jump }: { node: AnalyzedNode; jump: (id: strin
           <h3>{node.title}</h3>
           {node.target && <code>{node.target}</code>}
         </div>
+        {node.parallel && <p className="quiet">Plano paralelo. Os tempos nos ramos paralelos são estimados a partir do trabalho acumulado e do número de participantes.</p>}
         {findings.map(finding => (
           <div className={'finding ' + finding.severity} key={finding.title}>
             <strong><TriangleAlert size={16} /> {finding.title}</strong>

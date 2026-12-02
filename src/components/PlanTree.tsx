@@ -81,7 +81,7 @@ export function PlanTree({ analysis, selected, onSelect, jumpRequest }: Props) {
     return (
       <li key={node.id} id={'node-' + node.id} role="treeitem" tabIndex={tabbable === node.id ? 0 : -1}
         aria-expanded={children.length ? open : undefined}
-        aria-selected={selected === node.id} aria-labelledby={'label-' + node.id}
+        aria-selected={selected === node.id} aria-labelledby={'label-' + node.id} aria-describedby={finding ? 'flag-' + node.id : undefined}
         onFocus={event => { if (event.target === event.currentTarget) onSelect(node.id) }}
         onKeyDown={event => navigate(event, node, open, children.length > 0)}>
         <div className={'node' + (selected === node.id ? ' active' : '')}
@@ -94,7 +94,7 @@ export function PlanTree({ analysis, selected, onSelect, jumpRequest }: Props) {
             : <span className="node-dot" />}
           <div className="node-select" onClick={() => focus(node.id)}>
             <span className="node-label" id={'label-' + node.id}>
-              <strong>{node.title}</strong>
+              <strong><span>{node.title}</span>{finding && <span id={'flag-' + node.id} className={'node-flag ' + finding.severity} aria-label={'Severidade ' + (finding.severity === 'media' ? 'média' : 'alta')} aria-hidden="true">!</span>}</strong>
               {node.target && <small>{node.target}</small>}
             </span>
             <span className="node-time">
@@ -105,7 +105,6 @@ export function PlanTree({ analysis, selected, onSelect, jumpRequest }: Props) {
               </span>
             </span>
             <span className="node-rows">{format(node.actual, 0)} / {format(node.estimated, 0)}</span>
-            {finding && <span className={'node-flag ' + finding.severity} aria-label={'Gargalo ' + finding.severity}>!</span>}
           </div>
         </div>
         {children.length > 0 && open && <ul role="group">{children.map(child => render(child, level + 1))}</ul>}

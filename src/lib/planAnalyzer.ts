@@ -12,6 +12,7 @@ export type AnalyzedNode = {
   raw: PlanNode
   title: string
   target?: string
+  parallel: boolean
   total: number | null
   exclusive: number | null
   share: number | null
@@ -24,9 +25,12 @@ export type AnalyzedNode = {
 
 export function analyzePlan(plan: QueryPlan) {
   const execution = plan['Execution Time'] ?? nodeTotal(plan.Plan)
-  function visit(raw: PlanNode, id: string, parentId: string | null): AnalyzedNode {
-    const children = (raw.Plans ?? []).map((child, index) => visit(child, id + '.' + (index + 1), id))
-    const total = nodeTotal(raw)
+  function visit(raw: PlanNode, id: string, parentId: string | null, participants = 1): AnalyzedNode {
+    const gather = raw['Node Type'] === 'Gather' || raw['Node Type'] === 'Gather Merge'
+    const childParticipants = gather ? (raw['Workers Launched'] ?? 0) + 1 : participants
+    const children = (raw.Plans ?? []).map((child, index) => visit(child, id + '.' + (index + 1), id, childParticipants))
+    const accumulatedTime = nodeTotal(raw)
+    const total = accumulatedTime === null ? null : accumulatedTime / participants
     const exclusive = total === null || children.some(child => child.total === null)
       ? null
       : Math.max(0, total - children.reduce((sum, child) => sum + (child.total ?? 0), 0))
@@ -37,7 +41,7 @@ export function analyzePlan(plan: QueryPlan) {
     const actual = observed === undefined ? null : observed * loops
     const cardinality = actual !== null && estimated !== null && actual !== estimated
       ? {
-          factor: Math.max(actual, estimated) / Math.min(actual, estimated),
+          factor: Math.max(actual, estimated) / Math.max(1, Math.min(actual, estimated)),
           direction: actual > estimated ? 'subestimativa' as const : 'superestimativa' as const,
         }
       : null
@@ -48,7 +52,8 @@ export function analyzePlan(plan: QueryPlan) {
     return {
       id, parentId, children, raw, title: raw['Node Type'],
       target: [raw['Relation Name'], raw['Index Name']].filter(Boolean).join(' · ') || undefined,
-      total, exclusive, share: exclusive === null || !execution ? null : exclusive / execution,
+      parallel: gather || participants > 1 || raw['Parallel Aware'] === true,
+      total, exclusive, share: exclusive === null || !execution ? null : Math.min(1, exclusive / execution),
       estimated, actual, cardinality,
       removed: observed === undefined ? null : (removed ?? 0) * loops,
       buffers: {
