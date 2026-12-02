@@ -1,0 +1,47 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Index Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Scan Direction": "Forward",
+      "Index Name": "eventos_ordem_idx",
+      "Relation Name": "eventos_auditoria",
+      "Alias": "eventos_auditoria",
+      "Startup Cost": 0.29,
+      "Total Cost": 5047.93,
+      "Plan Rows": 48000,
+      "Plan Width": 109,
+      "Actual Startup Time": 0.027,
+      "Actual Total Time": 10.470,
+      "Actual Rows": 48000,
+      "Actual Loops": 1,
+      "Shared Hit Blocks": 48000,
+      "Shared Read Blocks": 185,
+      "Shared Dirtied Blocks": 0,
+      "Shared Written Blocks": 0,
+      "Local Hit Blocks": 0,
+      "Local Read Blocks": 0,
+      "Local Dirtied Blocks": 0,
+      "Local Written Blocks": 0,
+      "Temp Read Blocks": 0,
+      "Temp Written Blocks": 0
+    },
+    "Planning": {
+      "Shared Hit Blocks": 13,
+      "Shared Read Blocks": 1,
+      "Shared Dirtied Blocks": 0,
+      "Shared Written Blocks": 0,
+      "Local Hit Blocks": 0,
+      "Local Read Blocks": 0,
+      "Local Dirtied Blocks": 0,
+      "Local Written Blocks": 0,
+      "Temp Read Blocks": 0,
+      "Temp Written Blocks": 0
+    },
+    "Planning Time": 0.135,
+    "Triggers": [
+    ],
+    "Execution Time": 11.791
+  }
+]
