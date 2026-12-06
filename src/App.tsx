@@ -40,6 +40,7 @@ export function App() {
   const [side, setSide] = useState<Side>('explore')
   const [input, setInput] = useState('')
   const [error, setError] = useState('')
+  const [announcement, setAnnouncement] = useState('')
   const [shortcutsEnabled, setShortcutsEnabled] = useState(readShortcutsPreference)
   const importDialog = useRef<HTMLDialogElement>(null)
   const helpDialog = useRef<HTMLDialogElement>(null)
@@ -47,7 +48,12 @@ export function App() {
   const findings = useMemo(() => analysis.nodes.flatMap(diagnose), [analysis])
   const node = analysis.nodes.find(entry => entry.id === selected) ?? analysis.root
 
+  function announce(entry: Example, label = 'Plano') {
+    const count = analyzePlan(entry.plan).nodes.length
+    setAnnouncement(label + ' carregado, ' + count + (count === 1 ? ' nó' : ' nós'))
+  }
   function load(example: Example) {
+    announce(example)
     setCurrent(example)
     setPlanVersion(version => version + 1)
     setSelected('1')
@@ -64,6 +70,7 @@ export function App() {
   }
   function replace(target: 'before' | 'after', entry: Example) {
     setPair(null)
+    announce(entry, target === 'before' ? 'Plano A' : 'Plano B')
     if (target === 'before') setBefore(entry)
     else setAfter(entry)
   }
@@ -131,6 +138,7 @@ export function App() {
   return (
     <>
       <a className="skip" href="#conteudo">Pular para o conteúdo</a>
+      <div role="status" className="sr-only">{announcement}</div>
       <header className="topbar">
         <div className="top-inner">
           <div className="brand"><span><Database size={20} /></span> PG Explain Lens</div>

@@ -26,7 +26,7 @@ describe('explorador', () => {
     expect(root.getAttribute('aria-expanded')).toBe('true')
     await user.keyboard('/')
     await user.type(screen.getByRole('searchbox'), 'sem correspondência')
-    expect(screen.getByRole('status').textContent).toContain('Nenhum nó')
+    expect(screen.getByText(/Nenhum nó corresponde/)).toBeTruthy()
   })
 
   it('compara pares e aceita substituir um lado sem conservar o SQL curado', async () => {
@@ -63,6 +63,7 @@ describe('explorador', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Analisar plano' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByRole('treeitem', { name: 'Result' })).toBeTruthy()
+    expect(screen.getByRole('status').textContent).toBe('Plano carregado, 1 nó')
   })
 })
 
