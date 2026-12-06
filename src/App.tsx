@@ -12,6 +12,16 @@ import { parsePlan } from './lib/planParser'
 
 type Side = 'explore' | 'before' | 'after'
 
+const SHORTCUTS_KEY = 'pg-explain-lens:atalhos'
+
+function readShortcutsPreference() {
+  try {
+    return window.localStorage.getItem(SHORTCUTS_KEY) !== 'off'
+  } catch {
+    return true
+  }
+}
+
 const shortcuts = [
   ['↑ / ↓', 'Percorrer nós visíveis'], ['← / →', 'Recolher, expandir ou visitar ramos'],
   ['/', 'Filtrar operações'], ['f', 'Ir ao gargalo de maior tempo exclusivo'],
@@ -30,6 +40,7 @@ export function App() {
   const [side, setSide] = useState<Side>('explore')
   const [input, setInput] = useState('')
   const [error, setError] = useState('')
+  const [shortcutsEnabled, setShortcutsEnabled] = useState(readShortcutsPreference)
   const importDialog = useRef<HTMLDialogElement>(null)
   const helpDialog = useRef<HTMLDialogElement>(null)
   const analysis = useMemo(() => analyzePlan(current.plan), [current])
@@ -76,7 +87,17 @@ export function App() {
     }
   }
 
+  function changeShortcuts(enabled: boolean) {
+    setShortcutsEnabled(enabled)
+    try {
+      window.localStorage.setItem(SHORTCUTS_KEY, enabled ? 'on' : 'off')
+    } catch {
+      // Sem armazenamento disponível, a preferência vale apenas nesta sessão.
+    }
+  }
+
   useEffect(() => {
+    if (!shortcutsEnabled) return
     function onKey(event: KeyboardEvent) {
       if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return
       const help = helpDialog.current
@@ -105,7 +126,7 @@ export function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [mode, analysis])
+  }, [mode, analysis, shortcutsEnabled])
 
   return (
     <>
@@ -192,6 +213,13 @@ export function App() {
         </div>
         <dl className="dialog-content shortcuts">{shortcuts.map(([key, description]) =>
           <div key={key}><dt><kbd>{key}</kbd></dt><dd>{description}</dd></div>)}</dl>
+        <div className="dialog-content shortcut-toggle">
+          <label htmlFor="shortcuts-toggle">
+            <input id="shortcuts-toggle" type="checkbox" checked={shortcutsEnabled} aria-describedby="shortcuts-toggle-help"
+              onChange={event => changeShortcuts(event.target.checked)} /> Atalhos de tecla única
+          </label>
+          <p id="shortcuts-toggle-help">Desative para evitar acionamentos acidentais (/, f, c e ?). As setas dentro da árvore continuam disponíveis.</p>
+        </div>
       </dialog>
     </>
   )

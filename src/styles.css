@@ -176,6 +176,9 @@
   .dialog-actions { display: flex; justify-content: end; gap: 8px; flex-wrap: wrap; }
   .shortcuts > div { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; padding-block: 6px; }
   .shortcuts dd { font-family: inherit; }
+  .shortcut-toggle { padding-top: 0; }
+  .shortcut-toggle label { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .shortcut-toggle p { margin: 0; color: var(--muted); }
 }
 @layer responsive {
   @media (min-width: 1150px) {
