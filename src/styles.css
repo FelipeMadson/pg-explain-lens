@@ -38,6 +38,7 @@
   kbd { color: var(--muted); padding: 2px 5px; min-width: 22px; border: 1px solid var(--line); border-radius: 3px; text-align: center; font-size: .75rem; }
 }
 @layer components {
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
   .skip { position: fixed; top: 8px; left: 8px; z-index: 2; transform: translateY(-200%); padding: 10px; color: white; background: var(--panel); }
   .skip:focus { transform: none; }
   .topbar { border-bottom: 1px solid var(--line); }
@@ -119,7 +120,7 @@
   .track span { position: absolute; inset: 0 auto 0 0; border-radius: inherit; }
   .track .total { background: #77716d; }
   .track .exclusive { background: var(--orange); transition: width .2s; }
-  .node-flag { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 4px; background: #532d22; color: #ffb296; font: 700 .75rem var(--mono); }
+  .node-flag { min-width: 18px; padding-inline: 3px; box-sizing: border-box; height: 18px; display: grid; place-items: center; border-radius: 4px; background: #532d22; color: #ffb296; font: 700 .75rem var(--mono); }
   .node-flag.media { background: #493a17; color: #f5cc4d; }
   .tree-footer { display: flex; align-items: center; gap: 14px; color: var(--muted); border-top: 1px solid var(--line); padding: 12px 16px; font-size: .75rem; }
   .tree-footer span:last-child { margin-left: auto; }
