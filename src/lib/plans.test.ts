@@ -24,6 +24,29 @@ describe('entrada de planos', () => {
     wide.Plans.push(node)
     expect(() => parsePlan(JSON.stringify(wide))).toThrow(/2.000 nós/)
   })
+  it.each(['null', '"texto"', '42', '[]', '[null]', '{"Plan":null}'])('rejeita entrada malformada %s', input => {
+    expect(() => parsePlan(input)).toThrow(/Plano inválido em Plan/)
+  })
+  it('rejeita Plans que não seja lista', () => {
+    expect(() => parsePlan('{"Node Type":"Result","Plans":{}}')).toThrow(/Plan\.Plans/)
+    expect(() => parsePlan('{"Node Type":"Result","Plans":null}')).toThrow(/Plan\.Plans/)
+    expect(() => parsePlan('{"Node Type":"Result","Plans":[null]}')).toThrow(/Plan\.Plans\.0/)
+  })
+  it('rejeita números negativos e não finitos', () => {
+    expect(() => parsePlan('{"Node Type":"Result","Actual Total Time":-1}')).toThrow(/Actual Total Time/)
+    expect(() => parsePlan('{"Plan":{"Node Type":"Result"},"Execution Time":-0.5}')).toThrow(/Execution Time/)
+    expect(() => parsePlan('{"Node Type":"Result","Plan Rows":"10"}')).toThrow(/Plan Rows/)
+  })
+  it('ignora BOM e espaços no início, e rejeita entrada vazia', () => {
+    expect(parsePlan('\uFEFF  {"Node Type":"Result"}\n').Plan['Node Type']).toBe('Result')
+    expect(() => parsePlan('\uFEFF')).toThrow(/Cole o JSON/)
+    expect(() => parsePlan('   ')).toThrow(/Cole o JSON/)
+  })
+  it('rejeita JSON inválido sem confundir com EXPLAIN em texto', () => {
+    for (const input of ['{"Node Type":', "{'Node Type':'Result'}", '{"Node Type":"Result"} extra', 'undefined']) {
+      expect(() => parsePlan(input)).toThrow(/JSON inválido/)
+    }
+  })
   it('aponta campos inválidos em filhos e aceita planos sem ANALYZE', () => {
     expect(() => parsePlan('{"Node Type":"Sort","Plans":[{"Actual Loops":-1}]}')).toThrow(/Plan.Plans.0/)
     expect(analyzePlan(parsePlan(JSON.stringify(node))).execution).toBeNull()

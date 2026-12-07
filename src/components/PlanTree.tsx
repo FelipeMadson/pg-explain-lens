@@ -85,7 +85,7 @@ export function PlanTree({ analysis, selected, onSelect, jumpRequest }: Props) {
     return (
       <li key={node.id} id={'node-' + node.id} role="treeitem" tabIndex={tabbable === node.id ? 0 : -1}
         aria-expanded={children.length ? open : undefined}
-        aria-selected={selected === node.id} aria-labelledby={'label-' + node.id} aria-describedby={finding ? 'flag-' + node.id : undefined}
+        aria-selected={selected === node.id} aria-labelledby={'label-' + node.id} aria-describedby={'metrics-' + node.id + (finding ? ' flag-' + node.id : '')}
         onFocus={event => { if (event.target === event.currentTarget) onSelect(node.id) }}
         onKeyDown={event => navigate(event, node, open, children.length > 0)}>
         <div className={'node' + (selected === node.id ? ' active' : '')}
@@ -98,9 +98,15 @@ export function PlanTree({ analysis, selected, onSelect, jumpRequest }: Props) {
             : <span className="node-dot" />}
           <div className="node-select" onClick={() => focus(node.id)}>
             <span className="node-label" id={'label-' + node.id}>
-              <strong><span>{node.title}</span>{finding && <span id={'flag-' + node.id} className={'node-flag ' + finding.severity} aria-label={'Severidade ' + (finding.severity === 'media' ? 'média' : 'alta')} aria-hidden="true">!</span>}</strong>
+              <strong><span>{node.title}</span>{finding && <span className={'node-flag ' + finding.severity} aria-hidden="true">{finding.severity === 'alta' ? '!!' : '!'}</span>}</strong>
               {node.target && <small>{node.target}</small>}
             </span>
+            <span id={'metrics-' + node.id} className="sr-only">
+              Tempo exclusivo {format(node.exclusive)} ms, total {format(node.total)} ms. Linhas reais {format(node.actual, 0)}, estimadas {format(node.estimated, 0)}.
+            </span>
+            {finding && <span id={'flag-' + node.id} className="sr-only">
+              Atenção {finding.severity === 'alta' ? 'alta' : 'média'}: {finding.title}.
+            </span>}
             <span className="node-time">
               <span>{format(node.exclusive)} / {format(node.total)} ms</span>
               <span className="track" aria-hidden="true">

@@ -1,6 +1,13 @@
 {
   "name": "pg-explain-lens",
   "version": "1.0.0",
+  "description": "Explorador visual de planos EXPLAIN (FORMAT JSON) do PostgreSQL, executado no navegador.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FelipeMadson/pg-explain-lens.git"
+  },
+  "homepage": "https://felipemadson.github.io/pg-explain-lens/",
   "private": true,
   "type": "module",
   "scripts": {
@@ -28,6 +35,7 @@
     "oxlint": "^1.96.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vitest-axe": "^0.1.0"
   }
 }
